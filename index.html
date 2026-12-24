@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#224b47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CafChic Caisse">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>CafChic Caisse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--g:#224b47;--g2:#1E423A;--beige:#fef7ee;--sand:#FBEBD3;--bg:light-dark(#fef7ee,#0f1f1d);--panel:light-dark(#fffdf9,#16302d);--ink:light-dark(#14211f,#f3ece1);--mute:light-dark(#5f6b66,#b7c2bd);--line:light-dark(#ecdcc4,#2b4a46);--acc:light-dark(#224b47,#8fc3b5);--onacc:light-dark(#fef7ee,#0f1f1d);--bad:light-dark(#b00020,#ff8a8a);--ok:light-dark(#206645,#7fd3a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:0 16px 32px}
+h1{font:700 36px/1 "Cormorant Garamond",Georgia,serif;margin:2px 0 0;letter-spacing:.5px}
+h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px;color:var(--acc)}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 2px 10px rgba(34,75,71,.07)}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div id="vPin" class="p" style="margin-top:40px;text-align:center"><h1 style="color:var(--acc)">CafChic Caisse</h1><p class="mute">Entrez le code PIN</p><form id="pf" autocomplete="off"><input id="pin" type="password" inputmode="numeric" aria-label="Code PIN" style="width:200px;height:52px;border-radius:999px;border:2px solid var(--acc);text-align:center;font-size:24px;letter-spacing:6px;background:var(--panel);color:var(--ink)"><br><button type="submit" class="go" style="margin-top:14px;min-width:200px">Entrer</button></form><div class="msg bad" id="pmsg"></div></div>
+<div id="app" hidden>
+<style>
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;background:var(--g);color:var(--beige);margin:0 -16px;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;border-radius:0 0 24px 24px}.top .mute{color:#d9cdb8;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+.kpi{display:flex;gap:18px;text-align:right}.kpi b{display:block;font:700 40px/1 "Cormorant Garamond",Georgia,serif;color:var(--sand)}
+.tabs{display:flex;gap:8px;margin-top:14px}.tabs{background:var(--sand);padding:4px;border-radius:999px;width:max-content}.tabs button{border:0;background:transparent;color:var(--g)}.tabs button[aria-selected=true]{background:var(--g);color:var(--beige)}
+</style>
+<div class="top">
+ <div><div class="mute">CafChic</div><h1>Caisse</h1></div>
+ <div class="kpi"><div><b id="kN">0</b><span class="mute">pièces vendues aujourd'hui</span></div></div>
+</div>
+<div class="tabs" role="tablist">
+ <button role="tab" id="tScan" aria-selected="true">Scanner</button>
+ <button role="tab" id="tStock" aria-selected="false">Stock</button>
+</div>
+
+<section id="vScan">
+<style>
+.scan{display:flex;gap:8px;flex-wrap:wrap}.scan input{flex:1 1 0;width:0;height:52px;border-radius:999px;border:2px solid var(--acc);padding:0 18px;background:var(--panel);color:var(--ink)}
+#bCam{flex-basis:100%}
+#cam{display:none;margin-top:12px;border-radius:12px;overflow:hidden;background:#000}
+#cam.on{display:block}
+#card{display:none}#card.on{display:block}
+.pname{font-size:22px;font-weight:700;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qty{display:flex;align-items:center;gap:6px}.qty b{min-width:32px;text-align:center;font-size:20px}
+.go{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:700;font-size:18px;min-height:56px;flex:1 1 200px}
+.msg{margin-top:10px;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.photo{display:none;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;margin-top:4px;border-radius:999px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:19px;cursor:pointer}
+.pimg{width:100%;max-height:360px;object-fit:contain;border-radius:14px;background:var(--sand);margin-bottom:12px}.pimg[hidden]{display:none}
+#pick button{display:block;width:100%;text-align:left;margin-top:6px;height:auto;padding:8px 12px}
+</style>
+<div class="p">
+ <h2>Scanner un article</h2>
+ <form id="f" class="scan" autocomplete="off">
+  <input id="code" inputmode="text" placeholder="Code ou SKU" aria-label="Code de l'article">
+  <button type="submit">Chercher</button>
+  <button type="button" id="bCam">Caméra</button>
+  <label id="bPhoto" class="photo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Photo du code</span><input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+ </form>
+ <div id="cam"><div id="reader"></div></div>
+ <div class="mute" id="camNote" style="margin-top:8px">Avec une douchette USB : cliquez dans la case, puis scannez.</div>
+ <div class="msg" id="msg" role="status"></div>
+ <div id="pick"></div>
+</div>
+
+<div class="p" id="card">
+ <img id="cImg" class="pimg" alt="" hidden>
+ <div class="mute" id="cRef"></div>
+ <div class="pname" id="cName"></div>
+ <div class="mute" id="cStock" style="margin-top:4px"></div>
+ <div class="row" style="margin-top:14px">
+  <button type="button" class="go" id="sell">Enregistrer la vente</button>
+  <button type="button" id="cancel">Annuler</button>
+ </div>
+</div>
+
+<div class="p">
+ <style>.sale{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.sale:first-child{border-top:0}.sale.undone{opacity:.45;text-decoration:line-through}.t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}</style>
+ <div class="row" style="justify-content:space-between"><h2>Ventes du jour</h2><button type="button" id="copy">Copier la liste</button></div>
+ <div id="sales"><div class="mute">Chargement…</div></div>
+</div>
+</section>
+
+<section id="vStock" hidden>
+<style>.it{display:grid;grid-template-columns:minmax(0,1fr) 52px 48px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.it b{font-size:20px;text-align:right}.th{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--sand);display:block}.it .zero{color:var(--bad);font-weight:700}</style>
+<div class="p">
+ <h2>Stock</h2>
+ <input id="s" placeholder="Chercher un article, une couleur, un SKU…" style="width:100%;height:48px;border-radius:999px;border:1px solid var(--line);padding:0 18px;background:var(--panel);color:var(--ink)" aria-label="Chercher dans le stock">
+ <div class="mute" id="sInfo" style="margin-top:8px"></div>
+ <div id="list"></div>
+</div>
+</section>
+</div>
+<p class="mute" id="foot">Stock lu et modifié directement dans la feuille « CafChic Stock ». Les ventes vont dans l'onglet VENTES. Un tiret veut dire quantité non renseignée.</p>
+</main>
+
+<style>#lb{position:fixed;inset:0;background:rgba(10,20,18,.92);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}#lb.on{display:flex}#lb img{max-width:100%;max-height:85vh;border-radius:14px;object-fit:contain;background:#fef7ee}#lb p{position:absolute;bottom:20px;left:16px;right:16px;text-align:center;color:#fef7ee;font-size:15px;margin:0}img.th,#cImg{cursor:zoom-in}</style>
+<div id="lb" role="dialog" aria-label="Photo du produit"><img alt=""><p></p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PL=['Boutique','YouCan','Jumia','Justyol','Autre'];
+let photos={},db=true,pin='',prods={},idx={},sales=[],cur=null,q=1,plat='Boutique',scanner=null;
+const N=s=>String(s||'').toUpperCase().replace(/\s+/g,'');
+function build(){idx={};for(const p of Object.values(prods)){const add=k=>{k=N(k);if(k&&!idx[k])idx[k]=p.id};add(p.ref);add('ARTICLE_'+p.ref);add('ARTICLE-'+p.ref);(p.skus||[]).forEach(add)}}
+function find(code){let k=N(code);if(idx[k])return prods[idx[k]];
+ const strip=k.replace(/-(XXL|XL|L|M|S|ML|\d+Y)$/,'');if(idx[strip])return prods[idx[strip]];
+ const bare=k.replace(/^ARTICLE[_-]/,'').replace(/^0+/,'');for(const v of[bare,bare.replace(/-(XXL|XL|L|M|S|ML|\d+Y)$/,'')])if(idx[v])return prods[idx[v]];
+ return null}
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function show(p,code){cur=p;$('cRef').textContent='Réf. '+p.ref+(code&&N(code)!==N(p.ref)?' · code scanné '+code:'');$('cName').textContent=p.name;
+ $('cStock').textContent=p.qty==null?'Stock non renseigné':'En stock : '+p.qty;showImg(p);$('card').classList.add('on');$('pick').innerHTML='';msg('');$('sell').focus()}
+function imgFor(p){for(const k of [...(p.skus||[]),'ARTICLE_'+p.ref,'ARTICLE-'+p.ref,p.ref]){const u=photos[N(k)]||photos[N(k).replace(/-(XXL|XL|L|M|S|ML|\d+Y)$/,'')];if(u)return res(u)}return ''}
+let thumbs={},asked=new Set(),want=new Set(),tq=null;try{thumbs=JSON.parse(localStorage.getItem('cc_th')||'{}')}catch(e){}
+function res(u){if(!u.startsWith('drive:'))return u;const id=u.slice(6);if(thumbs[id])return thumbs[id];if(!asked.has(id)){asked.add(id);want.add(id);clearTimeout(tq);tq=setTimeout(fetchTh,80)}return ''}
+async function fetchTh(){const ids=[...want].slice(0,300);want=new Set([...want].slice(300));if(!ids.length)return;try{const m=await api('caisseThumbs',pin,ids);Object.assign(thumbs,m||{});try{localStorage.setItem('cc_th',JSON.stringify(thumbs))}catch(e){}if(cur)showImg(cur);if(!$('vStock').hidden)drawList()}catch(e){}if(want.size)tq=setTimeout(fetchTh,80)}
+function dId(p){for(const k of [...(p.skus||[]),'ARTICLE_'+p.ref,'ARTICLE-'+p.ref,p.ref]){const u=photos[N(k)]||photos[N(k).replace(/-(XXL|XL|L|M|S|ML|\d+Y)$/,'')];if(u)return String(u).startsWith('drive:')?u.slice(6):''}return ''}
+function showImg(p){const i=$('cImg'),u=imgFor(p);i.dataset.d=dId(p);if(u){i.src=u;i.alt=p.name;i.hidden=false}else{i.hidden=true;i.removeAttribute('src')}}
+function hide(){cur=null;$('card').classList.remove('on')}
+function lookup(code){code=code.trim();if(!code)return;const p=find(code);
+ if(p){show(p,code);return}
+ hide();msg('Code inconnu : '+code+'. Choisissez l\'article ci-dessous ou tapez son nom.','bad');
+ const w=N(code).toLowerCase();const hits=Object.values(prods).filter(x=>(x.name+' '+x.ref+' '+(x.skus||[]).join(' ')).toLowerCase().includes(code.toLowerCase())).slice(0,8);
+ $('pick').innerHTML=hits.map(h=>`<button type="button" data-id="${esc(h.id)}">${esc(h.name)} <span class="mute">· ${esc(h.ref)}</span></button>`).join('')}
+$('f').addEventListener('submit',e=>{e.preventDefault();if(cur&&!$('code').value.trim()){sell();return}lookup($('code').value);$('code').value=''});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)show(prods[b.dataset.id])});
+$('cancel').onclick=()=>{hide();msg('');$('code').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&cur&&document.activeElement===$('sell')){e.preventDefault();sell()}});
+async function sell(){if(!cur)return;const p=cur,n=1;$('sell').disabled=true;msg('Enregistrement…');
+ try{const r=await api('caisseSell',pin,p.ref,n,plat);
+  msg('Vente enregistrée : '+n+' × '+p.name+(r&&r.left!=null?' · reste '+r.left:''),'ok');hide();$('code').focus();load()}
+ catch(e){msg('Pas enregistré : '+(e&&e.message||'vérifiez la connexion')+'. Réessayez.','bad')}
+ $('sell').disabled=false}
+$('sell').onclick=sell;
+async function undo(id){const s=sales.find(x=>x.id===id);if(!s||s.undone)return;
+ try{await api('caisseUndo',pin,id);msg('Vente annulée.','ok');load()}catch(e){msg('Annulation impossible pour le moment.','bad')}}
+$('sales').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b)undo(b.dataset.u)});
+function today0(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function drawSales(){const t0=today0();const td=sales.filter(s=>s.ts>=t0);
+ $('kN').textContent=td.filter(s=>!s.undone).reduce((a,s)=>a+(s.qty||1),0);
+ $('sales').innerHTML=td.length?td.map(s=>{const d=new Date(s.ts);return `<div class="sale${s.undone?' undone':''}"><span class="t">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><div><div>${esc(s.qty)} × ${esc(s.name)}</div><div class="mute">${esc(s.ref)}</div></div>${s.undone?'<span class="mute">annulée</span>':`<button type="button" data-u="${esc(s.id)}">Annuler</button>`}</div>`}).join(''):'<div class="mute">Aucune vente aujourd\'hui pour l\'instant.</div>'}
+$('copy').onclick=async()=>{const t0=today0();const lines=['Heure\tRéf\tArticle\tQté'].concat(sales.filter(s=>s.ts>=t0&&!s.undone).map(s=>{const d=new Date(s.ts);return [d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),s.ref,s.name,s.qty].join('\t')}));
+ try{await navigator.clipboard.writeText(lines.join('\n'));msg('Liste copiée. Collez-la dans Excel ou Google Sheets.','ok')}catch(e){msg('Copie impossible ici.','bad')}};
+function drawList(){const w=$('s').value.trim().toLowerCase();let a=Object.values(prods);if(w)a=a.filter(p=>(p.name+' '+p.ref+' '+(p.skus||[]).join(' ')).toLowerCase().includes(w));
+ a.sort((x,y)=>(y.qty??-1)-(x.qty??-1));$('sInfo').textContent=a.length+' articles · '+a.reduce((t,p)=>t+(p.qty>0?p.qty:0),0)+' pièces en stock';
+ $('list').innerHTML=a.slice(0,200).map(p=>`<div class="it"><div><div>${esc(p.name)}</div><div class="mute">${esc(p.ref)}</div></div>${imgFor(p)?`<img class="th" loading="lazy" alt="" data-d="${esc(dId(p))}" src="${esc(imgFor(p))}">`:'<span class="th"></span>'}<b class="${p.qty===0?'zero':''}">${p.qty==null?'–':esc(p.qty)}</b></div>`).join('')}
+$('s').addEventListener('input',drawList);
+for(const [t,v] of [['tScan','vScan'],['tStock','vStock']])$(t).onclick=()=>{for(const [a,b] of [['tScan','vScan'],['tStock','vStock']]){$(a).setAttribute('aria-selected',a===t);$(b).hidden=a!==t}if(t==='tStock')drawList()};
+$('bCam').onclick=async()=>{const c=$('cam');if(scanner){try{await scanner.stop()}catch(e){}scanner=null;c.classList.remove('on');$('bCam').textContent='Caméra';return}
+ if(!window.Html5Qrcode){msg('La caméra ne peut pas démarrer ici. Utilisez une douchette ou tapez le code.','bad');return}
+ c.classList.add('on');$('bCam').textContent='Fermer la caméra';
+ try{scanner=new Html5Qrcode('reader');let last='',lt=0;
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:280,height:140}},txt=>{const now=Date.now();if(txt===last&&now-lt<3000)return;last=txt;lt=now;lookup(txt)});
+ }catch(e){scanner=null;c.classList.remove('on');$('bCam').textContent='Caméra';$('bCam').style.display='none';$('camNote').textContent='Touchez « Photo du code », ou utilisez la douchette, ou tapez le code.'}};
+const EXEC='https://script.google.com/macros/s/AKfycbwQ0hzyn97Pfy8I0_vKZ19QuP5hRA_Pg2WSDlZoLYR5TDlg1l9pBznROMxmMXUM2kaNtQ/exec';
+async function api(fn,...args){const r=await fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),credentials:'omit',redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.e||'Erreur');return j.r}
+let busy=false;
+async function load(){if(busy)return;busy=true;try{const d=await api('caisseData',pin);prods={};d.products.forEach(p=>{prods[p.id]=p});build();sales=d.sales;drawSales();if(!$('vStock').hidden)drawList();
+ if(cur&&prods[cur.id]){cur=prods[cur.id];$('cStock').textContent=cur.qty==null?'Stock non renseigné':'En stock : '+cur.qty}}
+ catch(e){$('sales').innerHTML='<div class="mute">Lecture impossible pour le moment. Nouvel essai dans 30 secondes.</div>'}busy=false}
+$('pf').addEventListener('submit',async e=>{e.preventDefault();const v=$('pin').value.trim();if(!v)return;$('pmsg').textContent='Vérification…';
+ try{pin=v;const d=await api('caisseData',pin);try{localStorage.setItem('cc_pin',pin)}catch(x){}start(d)}catch(x){pin='';$('pmsg').textContent=x&&x.message||'Erreur de connexion.'}});
+function start(d){$('vPin').hidden=true;$('app').hidden=false;prods={};d.products.forEach(p=>{prods[p.id]=p});build();sales=d.sales;drawSales();setInterval(load,30000);api('caissePhotos',pin).then(m=>{photos=m||{};if(cur)showImg(cur);if(!$('vStock').hidden)drawList()}).catch(()=>{});$('code').focus();autoCam()}
+(async()=>{let saved='';try{saved=localStorage.getItem('cc_pin')||''}catch(e){}
+ if(saved){try{pin=saved;start(await api('caisseData',pin));return}catch(e){pin='';try{localStorage.removeItem('cc_pin')}catch(x){}}}
+ $('pin').focus()})();
+function autoCam(){$('bPhoto').style.display='flex';if(!scanner&&window.Html5Qrcode)$('bCam').click()}
+$('photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;msg('Lecture du code…');
+ try{const h=new Html5Qrcode('reader');const t=await h.scanFile(f,false);h.clear();lookup(t)}catch(x){msg('Code non lu. Reprenez la photo de plus près, bien nette.','bad')}e.target.value=''});
+const hdc={};
+document.addEventListener('click',e=>{const i=e.target.closest('img.th,#cImg');if(i&&i.getAttribute('src')){const lb=$('lb'),row=i.closest('.it');const d=i.dataset.d||'',im=lb.querySelector('img');im.src=i.src;lb.dataset.d=d;if(d){if(hdc[d])im.src=hdc[d];else api('caisseHD',pin,d).then(u=>{if(u){hdc[d]=u;if(lb.classList.contains('on')&&lb.dataset.d===d)im.src=u}}).catch(()=>{})}lb.querySelector('p').textContent=(row?row.querySelector(':scope>div>div').textContent:i.alt)+' \u00b7 touchez pour fermer';lb.classList.add('on');return}if(e.target.closest('#lb'))$('lb').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
