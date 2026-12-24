@@ -178,7 +178,11 @@ $('pf').addEventListener('submit',async e=>{e.preventDefault();const v=$('pin').
  try{pin=v;const d=await api('caisseData',pin);try{localStorage.setItem('cc_pin',pin)}catch(x){}start(d)}catch(x){pin='';$('pmsg').textContent=x&&x.message||'Erreur de connexion.'}});
 function start(d){$('vPin').hidden=true;$('app').hidden=false;prods={};d.products.forEach(p=>{prods[p.id]=p});build();sales=d.sales;drawSales();setInterval(load,30000);api('caissePhotos',pin).then(m=>{photos=m||{};if(cur)showImg(cur);if(!$('vStock').hidden)drawList()}).catch(()=>{});$('code').focus();autoCam()}
 (async()=>{let saved='';try{saved=localStorage.getItem('cc_pin')||''}catch(e){}
- if(saved){try{pin=saved;start(await api('caisseData',pin));return}catch(e){pin='';try{localStorage.removeItem('cc_pin')}catch(x){}}}
+ if(saved){pin=saved;$('vPin').hidden=true;$('app').hidden=false;$('sales').innerHTML='<div class="mute">Chargement…</div>';
+  for(let t=0;t<3;t++){try{start(await api('caisseData',pin));return}catch(e){const msg=String(e&&e.message||'');
+   if(/PIN incorrect/.test(msg)){try{localStorage.removeItem('cc_pin')}catch(x){}pin='';$('app').hidden=true;$('vPin').hidden=false;$('pmsg').textContent='Le code PIN a changé. Entrez le nouveau.';$('pin').focus();return}
+   await new Promise(r=>setTimeout(r,2000))}}
+  $('sales').innerHTML='<div class="mute">Pas de connexion. Vérifiez Internet puis rouvrez l\'app.</div>';return}
  $('pin').focus()})();
 function autoCam(){$('bPhoto').style.display='flex';if(!scanner&&window.Html5Qrcode)$('bCam').click()}
 $('photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;msg('Lecture du code…');
